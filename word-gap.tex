@@ -1,0 +1,185 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[top=24mm,bottom=25mm,left=26mm,right=26mm,headheight=14pt]{geometry}
+\usepackage{fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{14334A}
+\definecolor{link}{HTML}{00645E}
+\hypersetup{colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={A superpolylogarithmic gap in binary word separation},
+ pdfauthor={Draconitic Labs}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}A superpolylogarithmic gap in binary word separation}
+\fancyhead[R]{\small\sffamily\color{ink}Draconitic Labs}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem*{main}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\sep}{\operatorname{sep}}
+\newcommand{\nsep}{\operatorname{nsep}}
+\newcommand{\Rev}{^{\mathrm R}}
+\newcommand{\heading}[1]{\par\medskip\noindent{\large\sffamily\bfseries\color{ink}#1}\par\nopagebreak\smallskip\noindent\ignorespaces}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} A superpolylogarithmic gap\\[3pt]in binary word separation\par}
+\vspace{8pt}
+{\sffamily Draconitic Labs \quad\textperiodcentered\quad 28 December 2026}
+\end{center}
+
+\begin{abstract}
+For each sufficiently large length $L$ there are two binary words of that length, with the same letter counts, for which determinism costs a factor of at least
+$\exp(c(\log L/\log\log L)^{1/4})$ in the number of states needed to separate them. The same lower bound holds for the cost of reading from the left instead of the right with a deterministic machine. We shorten Nicol's simultaneous replacement construction and apply the common-return method and positive permutation identities of Xu and Regan. A Lean formalization checks the finite reduction with its two inputs explicit.
+\end{abstract}
+
+\heading{1. Two ways to read the same words}
+A machine separates two words if it accepts exactly one of them. Write $\sep$ and $\nsep$ for the minimum state counts of deterministic and nondeterministic finite automata, respectively. The direction of acceptance is free. Shallit's problem 4 \cite{Sh} asks for bounds on their ratio. Use Nicol's convention
+\[
+ H(L)=\max_{\substack{x,y\in\{0,1\}^L\\x\ne y}}\frac{\sep(x,y)}{\nsep(x,y)} .
+\]
+Nicol \cite[Theorem 7 and \S4.2]{Ni} proved $H(L)=\Omega(\log L/(\log\log L)^2)$ by separating the reversed words cheaply. His length threshold for a forward cost above $N$ is $N^{O(N)}$. We reduce this threshold to within a quasipolynomial factor of a necessary bound.
+
+Let $h_S(N)$ be the shortest common length of distinct positive binary words that give equal products for every substitution of permutations of $N$ points for their letters. Write $w\Rev$ for the reversal of $w$. Logarithms are natural unless indicated.
+
+\begin{main}
+There is an absolute constant $C$ such that, whenever $N\ge2$ and
+\[
+ L\ \ge\ h_S(N)\exp\!\big(C(\log N)^2\big),
+\]
+some distinct $x,y\in\{0,1\}^L$ with matching letter counts satisfy
+\[
+ \sep(x,y)>N,\qquad
+ \nsep(x,y)\le \sep(x\Rev,y\Rev)\le 8\lceil\log_2 N\rceil+20 .
+\]
+\end{main}
+\noindent The necessary bound is $L\ge h_S(N)$, since a difference at any starting point of a permutation table gives a separator. The theorem concerns the same pair in both directions. Separate worst-case bounds on the two machine models would not give this conclusion.
+
+\newpage
+\heading{2. A short list of tests}
+Write actions on the right, so $p(uv)=(pu)v$. A table on a state set $E$ assigns one map $E\to E$ to each letter. Use five letters, two data bits, a stop $\#$, and two tags $\tau_0,\tau_1$. Put
+\[
+ k=2\lceil\log_2 N\rceil+1,\qquad E=\{1,\dots,N\}.
+\]
+For a $k$-bit string $s$ and $0\le i< k$ write $P(s,i)=s0^i\#$. Its $k$th bit to the left of $\#$ is $s_i$, with indexing from zero. Call the packet good if $s_i=1$ and bad otherwise.
+
+For example, when $k=5$ the query at $i=1$ can compare
+\[
+ 0\boldsymbol{1}010\,0\# \qquad\text{and}\qquad
+ 0\boldsymbol{0}010\,0\# .
+\]
+The final data zero shifts the test to the second bit of the payload. The other payload bits need not agree. The proof will choose the two payloads first and only then select the test position.
+
+A query $(s,t,i)$ has $s_i=1$ and $t_i=0$. Its original packet is $P(s,i)$ and its replacement is $P(t,i)$. Given a list $w$ of queries let $z$ concatenate their original packets. An edit substitutes the prescribed replacement at exactly one position. All edits have length $|z|$.
+
+\begin{lemma}
+One can choose $w$ of length at most
+\[
+ m=k(5N+2)\,k\,2^{2k}
+\]
+such that for every five-letter table on $E$ and every ordered pair $p,q\in E$ some edit $v$ of $z$ satisfies $pv=pz$ and $qv=qz$.
+\end{lemma}
+\begin{proof}
+A request consists of a table and two states. There are $N^{5N+2}$ requests. Once an edit serves one, appending any number of common packets preserves the agreement.
+
+Fix the current prefix and any request. Starting at the two current states, each $k$-bit payload leads to an ordered pair in $E^2$. Since $2^k>N^2$, two different payloads give the same pair. Choose a coordinate where they differ, putting the one with bit $1$ first. Both can be followed by the same $0^i\#$. Thus a single next query can serve this request, as in Nicol's collision argument \cite[Lemma 9]{Ni}.
+
+The difference is that we choose each query for many requests at once. There are at most $M=k2^{2k}$ possible queries. Among the pending requests, some query serves at least a $1/M$ fraction. After $M$ successive greedy choices, fewer than half remain if we started with any, since $(1-1/M)^M\le e^{-1}$. Initially there are fewer than $2^{k(5N+2)}$ requests, proving the claim. The integer version in Lean uses a weak halving inequality and the strict initial bound.
+\end{proof}
+
+\noindent The list has polynomial length in $N$ since $2^k\le8N^2$. The two-state requirement matters. We will transfer injectivity to a word by replacing it on the particular pair of states being compared. No edit needs to agree on the whole table.
+
+\newpage
+\heading{3. Many designated returns}
+We need the following form of the construction in \cite[\S2]{XR}. Its published statement designates just the two binary letters and the empty word. Here the number of designated letters can grow polynomially.
+
+\begin{lemma}
+Let $\mathcal A$ have $d\ge1$ letters. There is a word $W$ over $\mathcal A$ of length $\exp(O(\log^2(N+d)))$ such that on every $\mathcal A$-table on $N$ points, $aW$ permutes $EW$ for every $a\in\mathcal A\cup\{\epsilon\}$.
+\end{lemma}
+\begin{proof}
+We give the parameter changes to the proof of Xu and Regan's Theorem 2.1. Use $K=(N+d+2)^2$ for their state bound, adjoining $K-N$ fixed points per table. We are working simultaneously on just $N^{dN}\le K^{2K}$ tables. Their estimates use the number of tables only through this upper bound. All newly formed words act on the padded tables by substitution. Removing the fixed points at the end preserves the claim.
+
+Start with $\mathcal A\cup\{\epsilon\}$. Write $R=\epsilon$ initially and designate every $aR$ with $a\in\mathcal A\cup\{\epsilon\}$. In each alphabet replacement of \cite[\S2.3, (7)]{XR}, retain all $aR'$ in place of the three designated words, where $R'=RF^K$ and $F$ is the concatenation of the selected walk words. Each designated word is one old letter followed by $F^K$. The width argument (Lemma 2.6 there) uses two facts about the new letters. They all end in $F^K$, and all the insertions in (7) are available. Both still hold. Each walk list has size $M_0=16K^2(2K^2+2K+2)$ by Lemma 2.5 there, so each new alphabet has size at most
+\[
+ d+1+(M_0+1)M_0K\le K^{25}.
+\]
+In particular the walk cutoff in Lemma 2.4 there stays below $K^{99}$, so each replacement costs at most $K^{115}$ old letters. The number of designated words remains bounded by $d+1$ at every step, since each is extended on the right by the same word.
+
+After $\lceil\log_2 K\rceil$ such steps add the loop letter $\epsilon$. Use the entry word $B_0$ from Lemma 2.7 there, appending a designated nonempty letter if needed. In their Lemma 2.8 include all $(aR)B_0$ among the tests. Extra tests preserve the counting implication, and $8K^2(2K^2+4K+1)+d+1\le K^{12}$ tests still suffice. Lemmas 2.9--2.11 use only those bounds and that implication. They give one $Z$ for which all test words followed by $Z$ permute $CZ$ in every closed component $C$.
+
+Set $W=RB_0Z$. Then $EW\subseteq\bigcup_C CZ$. Since $W$ itself permutes each $CZ$, the reverse inclusion holds. Every $aW$ permutes this union. To see the length explicitly, let $r=\lceil\log_2 K\rceil$. Section 2.8 of \cite{XR} bounds the length of each test by $K^{63}$ in final letters. Each of the $6(r+1)$ extensions multiplies $K^{63}+|Z|$ by at most $K^{61}$. As $RB_0$ is a test, expansion back to the original alphabet gives
+\[
+ |W| \le K^{115r} K^{63} K^{366(r+1)}\le K^{544(r+1)}.\qedhere
+\]
+\end{proof}
+
+\newpage
+\heading{4. Forward agreement and reverse separation}
+Take $z$ from Lemma 1. Use as an auxiliary alphabet the words $\tau_bv$ for both values of $b$ and every single edit $v$ of $z$. We call these words neutral. There are at most $2m$ of them. Form the word $W$ of Lemma 2 on this alphabet and expand it to five letters, keeping the same name. Every five-letter table gives a table on the auxiliary alphabet.
+
+Define two marked blocks
+\[
+ A_b=\tau_bzW \quad (b=0,1).
+\]
+Fix a table and put $S=EW$. Both $A_b$ map $S$ into $S$ because they end in $W$. Suppose $p,q\in S$ have $pA_b=qA_b$. Apply Lemma 1 to $p\tau_b,q\tau_b$ to get an edit $v$. Then
+\[
+ p\tau_b vW=p\tau_b zW=q\tau_b zW=q\tau_b vW.
+\]
+Since $\tau_bv$ is neutral, Lemma 2 gives $p=q$. Both marked blocks therefore permute $S$.
+
+Choose a shortest positive permutation identity $u=v$ on $N$ points, with equal word lengths. Cancel the longest common suffix to obtain $u'=v'$ with different last letters. Both sides remain nonempty and the equality holds for all permutation substitutions by right cancellation. It also holds on $S$ by adjoining fixed points. Consequently the two words
+\[
+ X=Wu'(A_0,A_1),\qquad Y=Wv'(A_0,A_1)
+\]
+agree from every start on every five-letter table. The leading $W$ brings the start into $S$.
+
+\heading{The reader from the right}
+In reverse, start in the ready state. On $\#$ set a counter to $k$. Each data bit decrements a positive counter. If the bit bringing it to zero is zero, switch to a failure state. Remaining data bits at counter zero are ignored. A failure persists up to the next tag, which resets the reader to ready. In the absence of a failure, tag $\tau_b$ records $b$ irrevocably. Thus each neutral word returns a ready reader to ready. In a marked block every packet succeeds, so the rightmost marked tag determines the answer. The reversed words $X\Rev,Y\Rev$ yield different answers. The counter including zero, failure, and the two answers use $k+4$ states in total.
+
+Use the following binary code, where $b$ denotes one bit.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\hline
+& Data bit $b$ & Stop $\#$ & Tag $\tau_b$\\
+\hline
+Written from the left & $b0$ & $11$ & $b01$\\
+Read from the right & $0b$ & $11$ & $10b$\\
+\hline
+\end{tabular}
+\end{center}
+\noindent The four possible unfinished prefixes $\epsilon,0,1,10$ multiply the state count by four. A forward binary table induces a five-letter table by reading the codes in forward order, preserving agreement. Denote the encodings by $X',Y'$.
+
+\newpage
+\heading{5. Length and consequences}
+For any $L\ge |X'|+|Y'|$ put $a=0^{L-|X'|-|Y'|}$ and take
+\[
+ x=aY'X',\qquad y=aX'Y'.
+\]
+These words have the same number of each bit. The forward agreement holds under concatenation, and the answer in reverse is permanent, even through an incomplete code in $a$. The different answers imply $x\ne y$. Reversing the transitions of a deterministic separator with a single accepting state, and exchanging initial and final states, gives an NFA of the same size. One can choose the accepting singleton to select either word. The forward agreement also holds for smaller tables by adjoining unused states.
+
+Each neutral word has length at most $P=2km+1$. If $W$ uses $B$ neutral words, each of $X',Y'$ has length at most $3(BP+h_S(N)(P+BP))$. Since $P$ is polynomial and $B=\exp(O(\log^2 N))$, this proves the theorem.
+
+\heading{The ratio at length \(\boldsymbol{L}\)}
+Use the positive identity bound $\log h_S(N)=O((\log N)^4\log\log N)$ of Xu and Regan \cite[Theorem 1.2, (3)]{XR}. For small enough fixed $c_0>0$ choose
+\[
+ t=(\log L/\log\log L)^{1/4},\qquad N=\lfloor \exp(c_0 t)\rfloor .
+\]
+The logarithm of the length threshold is at most $O(c_0^4\log L)+o(\log L)$, with an absolute implied constant. Hence every sufficiently large $L$ works. Since $N/(8\lceil\log_2 N\rceil+20)\ge\exp(ct)$ for some $c>0$, we obtain
+\[
+ \boxed{\displaystyle H(L)\ \ge\ \exp\!\left(c(\log L/\log\log L)^{1/4}\right).}
+\]
+The same inequality holds for the maximum ratio of forward to reverse deterministic separation. The exact order remains open. For comparison, $\sep\le2^{\nsep}$ and Bathie's upper bound \cite{Ba} give $H(L)=O(L^{1/4}\log^7 L)$, using monotonicity of $s/\log s$ above $e$.
+
+\heading{Scope of the formal proof}
+The Lean theorem \texttt{Gap.gap} checks the finite construction from an explicit permutation identity length bound and a common-return length bound. These are named hypotheses. Lemma 2's adaptation of the common-return proof, the published bounds and the asymptotic estimates are mathematical arguments outside that formalization.
+
+{\footnotesize
+\begin{thebibliography}{4}
+\setlength{\itemsep}{1pt}
+\bibitem{Sh} J. Shallit. \href{https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf\#page=24}{Open problems in automata theory, an idiosyncratic view}. BCTCS, 2014, slide 24.
+\bibitem{Ni} J. W. Nicol. \href{https://arxiv.org/abs/2608.30928}{Further remarks on separating words}. arXiv:2608.30928, 2026.
+\bibitem{XR} C. Xu and K. Regan. \href{https://arxiv.org/abs/2612.21244v1}{Superpolylogarithmic lower bound for the separating words problem}. arXiv:2612.21244v1, 2026.
+\bibitem{Ba} G. Bathie. \href{https://arxiv.org/abs/2612.13417}{Separating words with $O(n^{1/4+o(1)})$ states}. arXiv:2612.13417, 2026.
+\end{thebibliography}}
+\end{document}
