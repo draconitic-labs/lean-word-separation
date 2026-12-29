@@ -31,7 +31,7 @@
 
 \begin{abstract}
 For each sufficiently large length $L$ there are two binary words of that length, with the same letter counts, for which determinism costs a factor of at least
-$\exp(c(\log L/\log\log L)^{1/4})$ in the number of states needed to separate them. The same lower bound holds for the cost of reading from the left instead of the right with a deterministic machine. We shorten Nicol's simultaneous replacement construction and apply the common-return method and positive permutation identities of Xu and Regan. A Lean formalization checks the finite reduction with its two inputs explicit.
+$\exp(c(\log L/\log\log L)^{1/4})$ in the number of states needed to separate them. The same lower bound holds for the cost of reading from the left instead of the right with a deterministic machine. We give a second proof of a known gap, with the finite reduction checked in Lean under two explicit hypotheses.
 \end{abstract}
 
 \heading{1. Two ways to read the same words}
@@ -39,7 +39,7 @@ A machine separates two words if it accepts exactly one of them. Write $\sep$ an
 \[
  H(L)=\max_{\substack{x,y\in\{0,1\}^L\\x\ne y}}\frac{\sep(x,y)}{\nsep(x,y)} .
 \]
-Nicol \cite[Theorem 7 and \S4.2]{Ni} proved $H(L)=\Omega(\log L/(\log\log L)^2)$ by separating the reversed words cheaply. His length threshold for a forward cost above $N$ is $N^{O(N)}$. We reduce this threshold to within a quasipolynomial factor of a necessary bound.
+Nicol \cite[Theorem 7]{Ni} proved $H(L)=\Omega(\log L/(\log\log L)^2)$. The earlier note \cite{Old} obtains our length threshold with a smaller reverse reader and a stronger asymptotic estimate. We give an independent derivation using \cite{XR}.
 
 Let $h_S(N)$ be the shortest common length of distinct positive binary words that give equal products for every substitution of permutations of $N$ points for their letters. Write $w\Rev$ for the reversal of $w$. Logarithms are natural unless indicated.
 
@@ -175,10 +175,11 @@ The same inequality holds for the maximum ratio of forward to reverse determinis
 The Lean theorem \texttt{Gap.gap} checks the finite construction from an explicit permutation identity length bound and a common-return length bound. These are named hypotheses. Lemma 2's adaptation of the common-return proof, the published bounds and the asymptotic estimates are mathematical arguments outside that formalization.
 
 {\footnotesize
-\begin{thebibliography}{4}
+\begin{thebibliography}{5}
 \setlength{\itemsep}{1pt}
 \bibitem{Sh} J. Shallit. \href{https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf\#page=24}{Open problems in automata theory, an idiosyncratic view}. BCTCS, 2014, slide 24.
 \bibitem{Ni} J. W. Nicol. \href{https://arxiv.org/abs/2608.30928}{Further remarks on separating words}. arXiv:2608.30928, 2026.
+\bibitem{Old} \href{https://github.com/alext512/word-separation-notes/blob/v1.0.0/Separating-words-before-and-after-reversal.pdf}{Separating words before and after reversal}. Word separation notes, v1.0.0, 19 December 2026.
 \bibitem{XR} C. Xu and K. Regan. \href{https://arxiv.org/abs/2612.21244v1}{Superpolylogarithmic lower bound for the separating words problem}. arXiv:2612.21244v1, 2026.
 \bibitem{Ba} G. Bathie. \href{https://arxiv.org/abs/2612.13417}{Separating words with $O(n^{1/4+o(1)})$ states}. arXiv:2612.13417, 2026.
 \end{thebibliography}}

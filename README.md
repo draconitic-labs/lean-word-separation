@@ -14,7 +14,9 @@ $$
 
 for all sufficiently large $L$. The same lower bound holds for the maximum cost ratio of reading forward to reading backward with deterministic machines. The exact growth rate remains open.
 
-This improves the lower bound studied in [Shallit's problem 4](https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf#page=24) and [Nicol's reversal construction](https://arxiv.org/abs/2608.30928). We replace the enumeration of machines with a greedy covering argument. A single list of tests then handles every transition table and every pair of starting states. The proof uses the common-return construction and the positive permutation identity bound of [Xu and Regan](https://arxiv.org/abs/2612.21244v1).
+**Prior work.** [Separating words before and after reversal](https://github.com/alext512/word-separation-notes/blob/v1.0.0/Separating-words-before-and-after-reversal.pdf), released on 19 December 2026, already obtains the same length threshold with a smaller reverse reader. It also gives a stronger asymptotic bound using the 17 December revision of the permutation identity estimate. This repository records an independent derivation and formalization. We learned of the earlier note after publishing this proof.
+
+The question is [Shallit's problem 4](https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf#page=24). We replace the enumeration of machines in [Nicol's reversal construction](https://arxiv.org/abs/2608.30928) with a greedy covering argument. A single list of tests handles every transition table and every pair of starting states. The proof here uses the common-return construction and positive permutation identity bound of [Xu and Regan, version 1](https://arxiv.org/abs/2612.21244v1).
 
 ## What Lean checks
 
