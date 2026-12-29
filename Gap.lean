@@ -1,6 +1,7 @@
 module
 
 public import Gap.Binary
+public import Gap.Parameters
 
 /-!
 # A deterministic / nondeterministic separation gap

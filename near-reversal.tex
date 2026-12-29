@@ -1,0 +1,207 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[top=24mm,bottom=25mm,left=26mm,right=26mm,headheight=14pt]{geometry}
+\usepackage{fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{14334A}
+\definecolor{link}{HTML}{00645E}
+\hypersetup{colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Separating binary words with an almost minimal reverse reader},
+ pdfauthor={Draconitic Labs}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}An almost minimal reverse reader}
+\fancyhead[R]{\small\sffamily\color{ink}Draconitic Labs}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem*{main}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\sep}{\operatorname{sep}}
+\newcommand{\nsep}{\operatorname{nsep}}
+\newcommand{\Rev}{^{\mathrm R}}
+\newcommand{\heading}[1]{\par\medskip\noindent{\large\sffamily\bfseries\color{ink}#1}\par\nopagebreak\smallskip\noindent\ignorespaces}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} Separating binary words with an\\[3pt]almost minimal reverse reader\par}
+\vspace{8pt}
+{\sffamily Draconitic Labs \quad\textperiodcentered\quad 28 December 2026}
+\end{center}
+\begin{abstract}
+There are pairs of binary words that every deterministic machine with $n$ states fails to distinguish, although $\log_2 n+O(\log n/\log\log n)$ states suffice when reading from the right. The leading constant is best possible. We keep the length threshold from the earlier bound with leading constant two. The proof uses a collision between two streams that update separately, a shattering argument, and a binary simulation with just one temporary state.
+\end{abstract}
+\heading{1. The cost of reading left to right}
+Write $D(x,y)$ for the fewest states in a complete deterministic automaton accepting exactly one of $x,y$. Let $x\Rev$ denote reversal. Write $h_S(n)$ for the shortest common length of distinct binary words that act alike under every assignment of their letters to permutations of $n$ points.
+\begin{main}
+There is an absolute $C$ such that, for all sufficiently large $n$ and all integers
+\[
+                       L\ \ge\ h_S(n)\exp(C\log^2 n),
+\]
+there are distinct binary words $x,y$ of length $L$ with equal counts of each bit and
+\[
+ D(x,y)>n,\qquad D(x\Rev,y\Rev)\le \log_2 n+O\left(\frac{\log n}{\log\log n}\right).
+\]
+In fact $x$ and $y$ act identically on every deterministic table with $n$ states.
+\end{main}
+Reversing the edges of a $q$-state reverse reader and tracking subsets gives a forward deterministic machine with at most $2^q$ states. Thus $D(x,y)>n$ forces $q>\log_2 n$. We can also choose a singleton final state for either decision of the reverse reader. Its transpose then separates $x,y$ by a nondeterministic machine with one start and one final state.
+
+The reversal theorem in \cite{Re} gives $2\log_2 n+O(\log\log n)$ at the same length threshold. Proposition 3 of \cite{Pa} already gives $\lceil\log_2 n\rceil+3$ for two forward nondeterministic decisions sharing a table and a start. There the transposed transitions may branch. Our bound concerns deterministic reversal.
+
+The difficulty is to fool two forward runs at once. A single $k$-bit message can leave $n^2$ distinct state pairs. Our message adds a second part that changes which bit each position names. Each run must update without seeing the other's state. This restriction lets us take $k$ close to $\log_2 n$.
+\newpage
+
+\heading{2. A collision for separate updates}
+For $m\ge1$ put $[m]=\{1,\ldots,m\}$ and identify a bit vector with a subset of its coordinate set. Choose positive integers $k,t$ and put $d=2^t$, $r=kn^2+1$. We require
+\begin{equation}\label{eq:num}
+ n\sum_{\ell=0}^{d-1}\binom{k}{\ell}<2^k,\qquad 2n^{t+1}\le 2^{kt}.
+\end{equation}
+A row is a list of $t$ vectors in $\{0,1\}^k$. Fix a list $Z$ of $r$ rows. An address $a=(e,\rho)$ consists of a map $e:\{0,1\}^t\to[k]$ and a row number $\rho\in[r]$. For an entry $(S,a)$ define the answer vector by
+\[
+ J_a(i)=e\big(Z_{\rho,1}(i),\ldots,Z_{\rho,t}(i)\big),\qquad
+ A(S,a)(i)=S(J_a(i)).
+\]
+
+\begin{lemma}\label{lem:collision}
+We can fix $Z$ so that for every $p,q:\{0,1\}^k\to[n]$ and every two families of maps $P_a,Q_a:[n]\to[n]$, some two entries have different answer vectors but the same ordered pair
+\[
+                       (P_a(p(S)),Q_a(q(S))).
+\]
+\end{lemma}
+\begin{proof}
+Call a row available to a decoder $D_0:[n]^2\to\{0,1\}^k$ if it is
+$(D_0(s,u_1),\ldots,D_0(s,u_t))$ with a common first argument. The number of lists whose rows are all available to some one decoder is at most
+\[
+       2^{kn^2}(n^{t+1})^r\le 2^{kn^2-r}2^{ktr}<2^{ktr}.
+\]
+Fix a list outside that collection. The list is chosen before the state updates.
+
+By \eqref{eq:num}, a fiber $p^{-1}(s)$ contains more than $\sum_{\ell<d}\binom{k}{\ell}$ vectors. By the Sauer--Shelah lemma \cite{Sa,She} it shatters $d$ positions, meaning it realizes every binary pattern there. Index those positions by the $t$-bit vectors using a bijection $e$. For each $j\in[t]$ choose $S_j$ from this one fiber with $S_j(e(b))=b_j$ for every $b\in\{0,1\}^t$.
+
+Suppose the ordered pair always determines the answer. Extend that rule arbitrarily on unused pairs to get a decoder $D_0$. For any $\rho$, take $a=(e,\rho)$. Since $A(S_j,a)=Z_{\rho,j}$, we get
+\[
+                 Z_{\rho,j}=D_0\big(P_a(s),Q_a(q(S_j))\big).
+\]
+All rows are available to this decoder, a contradiction.
+\end{proof}
+
+\heading{How reindexing creates a row}
+For $t=2$ choose four shattered positions, say $2,4,5,7$. Take $S_1,S_2$ in the fiber with restrictions $0011$ and $0101$ there. At these positions their columns are, in order, $00,01,10,11$. To produce the two target vectors at a position $i$, look up the target column and copy the corresponding source position into $i$ in both vectors. Only the choice of positions and the row number need to travel in the address.
+
+\newpage
+\heading{3. One list for all machines}
+Let $m=\lceil\log_2 n\rceil$. For sufficiently large $m$ take
+\[
+ t=\lfloor(\log_2 m)/2\rfloor,\qquad
+ k=m+\left\lceil\frac{m+1}{t}\right\rceil .
+\]
+Then $kt\ge m(t+1)+1$. Also $d=2^t\le\sqrt m$ and the sum in \eqref{eq:num} is at most $d k^{d-1}$. Its binary logarithm is $O(\sqrt m\log m)=o(m/t)$, as needed for the first inequality. We have
+\[
+ k=\log_2 n+O(\log n/\log\log n),\qquad
+ 2^k=n^{1+o(1)},\quad k^d=n^{o(1)}.
+\]
+
+As in Nicol's argument \cite{Ni}, a final letter tests one bit. Give one letter to each vector, one for each address, one for each coordinate, and two tags $\tau_0,\tau_1$, all disjoint. There are $a_0=2+2^k+k^d r+k$ letters and $E=2^k k^d r$ entries. A probe is a three-letter word $Sai$. Its answer is $A(S,a)(i)$. A test consists of a yes probe and a no probe with the same coordinate. There are at most $M=E^2 k$ tests. All these counts are polynomial in $n$.
+
+A list of tests gives the word $z$ of its yes probes. An edit replaces a single yes probe by its paired no probe. Write $pv$ for the result of reading $v$ from state $p$ in a deterministic table.
+
+\begin{lemma}\label{lem:cover}
+There is a list of at most $s=n(na_0+2)M$ tests such that for every table on $[n]$ and every $p,q\in[n]$, some edit $v$ satisfies $pv=pz$ and $qv=qz$.
+\end{lemma}
+\begin{proof}
+Call a table and two states a request. At the current ends of any two runs, Lemma~\ref{lem:collision} gives a pair of entries that agree on both states. Choose an index of differing answers and put the yes probe first. Appending that test serves the request. An earlier successful edit stays successful after any common continuation.
+
+At each step some test therefore serves at least a $1/M$ fraction of the outstanding requests. In $M$ steps their number drops by a factor of at least two, since $(1-1/M)^M\le e^{-1}$. We start with $n^{na_0+2}<2^{n(na_0+2)}$ requests.
+\end{proof}
+
+\noindent The restriction to $r$ rows in Lemma~\ref{lem:collision} matters for the length bound. Allowing arbitrary reindexings directly would give $k^k$ possible addresses.
+
+\heading{An explicit cutoff for the parameters}
+For $m\ge 4^8$ the same choice always works. In fact $t=\lfloor\log_4 m\rfloor$, $k=m+\lfloor m/t\rfloor+1$, and $k\le 2^{2t+3}$. For $t\ge8$ we have $(3t+3)t\le 2^t$ by induction. Therefore
+\[
+ \log_2(d k^d) \le t+(2t+3)2^t\le (3t+3)2^t
+ \le 4^t/t\le m/t .
+\]
+The exponent on the left is bounded above by the integer $t+(2t+3)2^t$. Thus the sum is at most $2^{\lfloor m/t\rfloor}$, leaving one spare bit in \eqref{eq:num}.
+
+\newpage
+\heading{4. From edits to a permutation identity}
+We use the common return lemma in \cite[Lemma 14.1]{Dr}, a version of the argument of Xu and Regan \cite[\S2]{XR}. For any alphabet of size polynomial in $n$, some word $W$ of length at most $\exp(O(\log^2 n))$ has this property on every $n$-state table. Writing $Y=[n]W$, the word $gW$ permutes $Y$ for every letter $g$. The length here counts letters in that alphabet.
+
+Apply this to the list of words $\tau_bv$ for every single edit $v$ of $z$ and both $b\in\{0,1\}$. Regard the words as letters for this application only, then expand $W$ back to our alphabet. Every table on our alphabet induces a table on this list. Call these words silent. Form the two blocks
+\[
+                         T_b=\tau_b z W.
+\]
+
+\begin{lemma}
+On every table, both $T_b$ permute $Y$.
+\end{lemma}
+\begin{proof}
+They map into $Y$ since they end in $W$. Suppose $p,q\in Y$ and $pT_b=qT_b$. Use Lemma~\ref{lem:cover} on $p\tau_b,q\tau_b$. For the resulting edit $v$,
+\[
+            p\tau_b vW = p\tau_b zW = q\tau_b zW = q\tau_b vW .
+\]
+The word $\tau_bv$ is a letter of the return alphabet. Hence $p=q$.
+\end{proof}
+
+Choose an identity of length $h_S(n)$. Cancel its longest common suffix to obtain $u,u'$ with different final bits. They are still equal on permutations by cancellation and on smaller sets by adjoining fixed points. Thus
+\[
+                   X=Wu(T_0,T_1),\qquad Y'=Wu'(T_0,T_1)
+\]
+act identically from every start. The first $W$ brings the run into $Y$.
+
+\heading{Reading from the right}
+Use $k$ slots and four more states, called ready, failed, answer zero and answer one. From ready a query $i$ selects slot $i$. An address $a$ sends slot $i$ to slot $J_a(i)$. A vector $S$ sends slot $j$ to ready if $S(j)=1$, to failed otherwise. The three kinds of probe letters fix failed. A tag $\tau_b$ takes ready to answer $b$ and failed to ready. Both answers are fixed by every letter. Unused transitions may be filled arbitrarily.
+
+Each silent word returns ready to ready, because its unique no probe causes a failure that persists up to the tag. Thus $W$ does the same. A full block $T_b$ read in reverse from ready records $b$. The rightmost blocks of $X,Y'$ record different answers.
+\newpage
+\heading{5. A binary alphabet costs one state}
+Let $Q$ be the $k+4$ logical states. We implement every function $Q\to Q$ using two letters on $Q\cup\{\ast\}$. Choose a full cycle $\sigma$ of $Q$, points $a,b=\sigma(a),z$ that are distinct and different from ready, and the swap $\tau=(a\,b)$. For a state $p$ in the indicated column the transitions are
+\[
+\begin{array}{c|ccc}
+ & p\in Q\setminus\{z\} & z & \ast\\ \hline
+ 0 & \sigma(p) & \sigma(z) & \sigma(z)\\
+ 1 & \tau(p)   & \ast      & a
+\end{array}
+\]
+These letters are now written in execution order. On $Q$ the word $10$ acts by $\tau$ followed by $\sigma$. Powers of $0$ give $\sigma^{-1}$, hence we can implement $\tau$. Conjugating the swap around the cycle gives all adjacent swaps and therefore all permutations. The word $11$ fixes $Q\setminus\{z\}$ and sends $z$ to $a$. Conjugation now lets us fold any one point onto any other.
+
+Every map $f:Q\to Q$ can be produced. Induct on the number of missing image points. If $f$ is a permutation we are done. Otherwise choose distinct $x,y$ with $f(x)=f(y)$ and change just $f(x)$ to a missing point. The new map has one fewer missing point. Fold $x$ onto $y$ and then apply that map.
+
+A shortest implementation cannot have two prefixes inducing the same map from $Q$ into $Q\cup\{\ast\}$. One could delete the intervening letters. Thus each letter of our original alphabet has an implementation of length at most
+\[
+                         F=(k+5)^{k+4}.
+\]
+Encode the letter by that implementation written backwards. Denote the resulting binary words by $\widehat X,\widehat Y$. In the forward direction every binary table induces a table on the original alphabet by substitution. It follows that $\widehat X,\widehat Y$ still agree on every such table with $n$ states. Reading from the right executes the implementations and gives the same two different answers as before.
+
+For any $L\ge |\widehat X|+|\widehat Y|$, take $h=L-|\widehat X|-|\widehat Y|$ and put
+\[
+                  x=\widehat Y\widehat X1^h,\qquad
+                  y=\widehat X\widehat Y1^h.
+\]
+The two words have the same letter counts. Forward agreement is preserved. The padding loops at ready, and every full code word fixes each answer when executed from right to left. Hence the reverse reader still separates the words.
+\newpage
+\heading{6. Lengths and unconditional finite bounds}
+With $s$ as in Lemma~\ref{lem:cover}, let $P=3s+1$. Each silent word uses at most $P$ letters. If $W$ contains at most $B$ silent words and the identity has length at most $H$, the required length is at most
+\begin{equation}\label{eq:length}
+                  2F\big(BP+H(P+BP)\big).
+\end{equation}
+Here $P$ is polynomial in $n$, $\log F=O(\log n\log\log n)$, and the common return lemma permits $\log B=O(\log^2 n)$. Taking $H=h_S(n)$ proves the theorem. As in \cite{Re}, using the estimate for $h_S$ in \cite[Theorem 1.2]{Dr} permits $n=\lfloor\exp(c(\log L\,\log\log L)^{1/3})\rfloor$ for sufficiently small $c>0$. This last estimate uses the research draft.
+
+\heading{An elementary alternative}
+Start with $W_0$ empty. Given $W_i$, write it once and then append $gW_i$ for each of the $\ell$ silent letters $g$ in list order, producing $W_{i+1}$. The image $Y_{i+1}$ of all states is contained in $Y_i$. If their sizes coincide, every appended factor must permute $Y_i$, as each maps into $Y_i$ and a loss of states could never be undone. In this case every $gW_{i+1}$ also permutes $Y_i$ and the conclusion persists. Thus $n+1$ rounds suffice for all tables. The length in silent letters plus one is $(\ell+1)^{n+1}$.
+
+The words $0^{n!}$ and $1^{n!}$ agree on permutations. Consequently \eqref{eq:length} works with $H=n!$ and $B=(2s+1)^{n+1}$, giving an elementary threshold $\exp(O(n\log n))$. The Lean theorem \texttt{Gap.Near.elementary} checks this finite result including both inputs. The shorter bound uses \texttt{Gap.Near.gap} with the return and identity bounds supplied as hypotheses. The explicit parameters from Section 3 and the lower bound $2^q>n$ are also checked, in \texttt{Gap.Near.explicit\_gap} and \texttt{Gap.Near.optimal}. The asymptotic calculations are outside Lean.
+
+{\footnotesize
+\begin{thebibliography}{7}
+\setlength{\itemsep}{1pt}
+\bibitem{Re} \href{https://github.com/alext512/word-separation-notes/blob/v1.0.0/Separating-words-before-and-after-reversal.pdf}{Separating words before and after reversal}. Word separation notes, 19 December 2026.
+\bibitem{Pa} \href{https://github.com/alext512/word-separation-notes/blob/main/Two-small-NFAs-and-the-cost-of-deterministic-separation.pdf}{Two small NFAs and the cost of deterministic separation}. Word separation notes, 21 December 2026.
+\bibitem{Sa} N. Sauer. \href{https://doi.org/10.1016/0097-3165(72)90019-2}{On the density of families of sets}. J. Combin. Theory A 13 (1972), 145--147.
+\bibitem{She} S. Shelah. \href{https://doi.org/10.2140/pjm.1972.41.247}{A combinatorial problem}. Pacific J. Math. 41 (1972), 247--261.
+\bibitem{Ni} J. W. Nicol. \href{https://arxiv.org/abs/2608.30928}{Further remarks on separating words}. arXiv:2608.30928, 2026.
+\bibitem{XR} C. Xu and K. Regan. \href{https://arxiv.org/abs/2612.21244v1}{Superpolylogarithmic lower bound for the separating words problem}. arXiv:2612.21244v1, 2026.
+\bibitem{Dr} \href{https://github.com/chen1088/separating-words-polylog-lower-bound/tree/aa63b2417400c90ba5b627e133247c066fdc3dd1/revision}{A stronger superpolylogarithmic lower bound for the separating words problem}. Revision 2, research draft, 17 December 2026.
+\end{thebibliography}}
+\end{document}

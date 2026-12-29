@@ -1,33 +1,36 @@
-# A superpolylogarithmic gap in binary word separation
+# Separating binary words with an almost minimal reverse reader
 
-How many states does a machine need to accept exactly one of two words? At every sufficiently large length, there are two binary words for which a deterministic machine needs more states than a nondeterministic one by a factor that exceeds every fixed power of the logarithm of their length. Both words have the same number of each bit.
-
-[Read the five-page proof](word-gap.pdf) · [Inspect the finite theorem](Gap.lean#L72-L97) · [See what it certifies](Gap.lean#L40-L45)
-
-## The bound
-
-Write $H(L)$ for the maximum ratio of deterministic to nondeterministic state counts over pairs of distinct binary words of length $L$. The argument gives an absolute $c>0$ such that
+How much easier can two words be to distinguish if you read from the right? For every sufficiently large $n$, some pair defeats every deterministic machine with $n$ states when read from the left. When read from the right, it takes only
 
 $$
-H(L) \ge \exp\!\left(c(\log L / \log\log L)^{1/4}\right)
+\log_2 n+O\left(\frac{\log n}{\log\log n}\right)
 $$
 
-for all sufficiently large $L$. The same lower bound holds for the maximum cost ratio of reading forward to reading backward with deterministic machines. The exact growth rate remains open.
+states. The leading constant is optimal. If $q$ states suffice in reverse, tracking subsets gives a forward machine with at most $2^q$ states.
 
-**Prior work.** [Separating words before and after reversal](https://github.com/alext512/word-separation-notes/blob/v1.0.0/Separating-words-before-and-after-reversal.pdf), released on 19 December 2026, already obtains the same length threshold with a smaller reverse reader. It also gives a stronger asymptotic bound using the 17 December revision of the permutation identity estimate. This repository records an independent derivation and formalization. We learned of the earlier note after publishing this proof.
+[Read the six-page proof](near-reversal.pdf) · [See the finite theorem](Gap/Near.lean#L120) · [See the unconditional bound](Gap/Parameters.lean#L94) · [Inspect the definition of separation](Gap/Near.lean#L82-L87)
 
-The question is [Shallit's problem 4](https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf#page=24). We replace the enumeration of machines in [Nicol's reversal construction](https://arxiv.org/abs/2608.30928) with a greedy covering argument. A single list of tests handles every transition table and every pair of starting states. The proof here uses the common-return construction and positive permutation identity bound of [Xu and Regan, version 1](https://arxiv.org/abs/2612.21244v1).
+## Word lengths
+
+Let $h_S(n)$ be the shortest common length of two distinct binary words that agree under every substitution of permutations of $n$ points. The construction works for every length $L \ge h_S(n)\exp(C\log^2 n)$ with an absolute constant $C$. Both words have the same number of each bit. Their forward actions agree from every start on every deterministic table with $n$ states.
+
+[Separating words before and after reversal](https://github.com/alext512/word-separation-notes/blob/v1.0.0/Separating-words-before-and-after-reversal.pdf) obtains the same length threshold with a leading constant of two. [Two small NFAs and the cost of deterministic separation](https://github.com/alext512/word-separation-notes/blob/main/Two-small-NFAs-and-the-cost-of-deterministic-separation.pdf), Proposition 3, already gives $\lceil\log_2 n\rceil+3$ for two nondeterministic decisions sharing a table and a start. The extra requirement here is **deterministic reading in reverse**.
+
+The key is a message that begins with a bit vector. Its second part changes which input position each output bit copies. Two forward runs update separately, so their final states cannot always determine this reindexed vector. The proof picks a single short list of tests that catches every table and pair of starting states. A binary machine with just one temporary state implements the reverse reader.
 
 ## What Lean checks
 
-The theorem `Gap.gap` gives an explicit finite reduction. For $N^2<2^k$ and $k>0$ it constructs a pair at every length past a stated threshold. The two words agree from every starting state of every deterministic table on $N$ states. A deterministic reader with $4(k+4)$ states distinguishes their reversals. Reversing the transitions gives a nondeterministic separator of that size.
+| Result | Scope |
+| --- | --- |
+| [Separate updates](Gap/Reindex.lean#L118) | A counting argument and the Sauer–Shelah lemma force a collision on different answers. |
+| [Simultaneous tests](Gap/Probe.lean) | The number of tests has an explicit bound. |
+| [Marked blocks](Gap/Pass.lean) | Every edited block is silent in reverse. A forward collision on a marked block would force one on an edit. |
+| [Binary simulation](Gap/Generator.lean#L201) | Two letters and one extra state implement every map on a finite set with at least four elements. |
+| [Shorter length threshold](Gap/Near.lean#L120) | `Gap.Near.gap` takes [a permutation identity](Gap/Law.lean) and [a common return bound](Gap/Pass.lean#L99) as explicit inputs. |
+| [Elementary threshold](Gap/Elementary.lean#L196) | `Gap.Near.elementary` proves both inputs, with a longer return and a factorial permutation identity. |
+| [Parameters and lower bound](Gap/Parameters.lean#L94) | `Gap.Near.explicit_gap` checks the parameters for $m=\lceil\log_2 n\rceil\ge 4^8$. The reverse state count is $m+\lfloor m/\lfloor\log_4 m\rfloor\rfloor+6$. The theorem `Gap.Near.optimal` proves $2^q>n$. |
 
-The theorem takes two mathematical inputs.
-
-- [ShortLaw](Gap/Law.lean) bounds the length of a positive permutation identity.
-- [ReturnBound](Gap/Construction.lean) bounds the length of a common return over a list of auxiliary words.
-
-These are hypotheses in Lean. The [paper](word-gap.pdf#page=3) gives the adaptation to multiple designated letters. The asymptotic estimates and cited theorems are outside the Lean proof.
+The elementary threshold is $\exp(O(n\log n))$. The shorter one uses [Lemma 14.1 of the December 17 research draft](https://github.com/chen1088/separating-words-polylog-lower-bound/blob/aa63b2417400c90ba5b627e133247c066fdc3dd1/revision/superpolylogarithmic_lower_bound.tex#L2523-L2638). The draft's estimates and the asymptotic calculations are outside Lean.
 
 ## Reproduce the verification
 
@@ -40,13 +43,8 @@ lake env lean Check.lean
 lake env leanchecker --fresh Gap
 ```
 
-The axiom check for `Gap.gap` reports only `propext`, `Classical.choice` and `Quot.sound`. To typeset the [paper source](word-gap.tex), run `pdflatex word-gap.tex` twice.
+The axiom checks report only `propext`, `Classical.choice` and `Quot.sound`. To typeset the [paper source](near-reversal.tex), run `pdflatex near-reversal.tex` twice.
 
-| File | Argument |
-| --- | --- |
-| [Cover](Gap/Cover.lean) | Greedy halving for history-dependent tests |
-| [Packets](Gap/Packets.lean) and [Diagonal](Gap/Diagonal.lean) | One short list of edits witnesses agreement on every ordered pair |
-| [Law](Gap/Law.lean) | Cancel a common suffix and extend permutations from an invariant subset |
-| [Reader](Gap/Reader.lean) | Test the chosen bit from the right and retain the first successful tag |
-| [Construction](Gap/Construction.lean) | Transfer injectivity from individual edits to marked blocks |
-| [Binary](Gap/Binary.lean) and [Gap](Gap.lean) | Decode bits, equalize counts, pad to the requested length and reverse transitions |
+## Earlier construction
+
+The [earlier proof](word-gap.pdf) and [its formalization](Gap.lean#L77) give an independent construction for [Shallit's problem 4](https://cs.uwaterloo.ca/~shallit/Talks/bc4.pdf#page=24). The reversal note of December 19 already achieved that bound with a smaller reader. The six-page paper above gives the improved deterministic reversal bound.
